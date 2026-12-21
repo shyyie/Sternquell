@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-
     <div class="cover" id="cover" role="button" aria-label="Buch öffnen"><div class="cvIn"><div class="orn">✦ ✦ ✦</div><h1>Die Erbin<br>von Sternquell</h1>
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="30" fill="none" stroke="#e9b949" stroke-width="1.5"/><polygon points="50,14 58,42 86,50 58,58 50,86 42,58 14,50 42,42" fill="#f8dd8c"/><circle cx="50" cy="50" r="5" fill="#86162c"/></svg>
       <p>Ein interaktives Buch</p></div></div></div>
-  <div class="row"><button class="btn" id="bNew">Spiel starten</button><button class="btn ghost" id="bCont" hidden></button></div>
+  <div class="row"><button class="btn" id="bNew">Spiel starten</button><a class="btn ghost" id="bClaude" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" hidden style="text-align:center;text-decoration:none;display:block">In Claude spielen</a><button class="btn ghost" id="bCont" hidden></button></div>
 </section>
 
 <style>
@@ -928,7 +928,7 @@ function renderGame(){
   $('act').placeholder=atEnd?'Was tust du? Was sagst du?':'Blättere zur aktuellen Seite, um weiterzuspielen';
   const B=$('aiBanner');
   B.hidden=aiState==='ok';
-  B.textContent=aiState==='wait'?'Die KI-Spielleiterin wird gerufen …':aiState==='denied'?'Die KI-Spielleiterin braucht deine Erlaubnis. Tippe auf „Nochmal versuchen“, um sie zu fragen.':'Die KI-Spielleiterin braucht einen Schlüssel. Tippe auf „Menü“ und dann auf „KI-Schlüssel“.';
+  B.textContent=aiState==='wait'?'Die KI-Spielleiterin wird gerufen …':aiState==='denied'?'Die KI-Spielleiterin braucht deine Erlaubnis. Tippe auf „Nochmal versuchen“, um sie zu fragen.':'Hier fehlt die KI-Spielleiterin. Tippe auf „Menü“ und dann auf „In Claude weiterspielen“, oder trage einen KI-Schlüssel ein.';
   requestAnimationFrame(()=>{$('log').scrollTop=0});
 }
 function turnTo(d){const P=buildPages(S.game),lastI=P.length-1,cur=page===null?lastI:page;const n=Math.max(0,Math.min(lastI,cur+d));page=n>=lastI?null:n;renderGame()}
@@ -1319,7 +1319,7 @@ function book(){
 function menu(confirm){
   if(confirm){openSheet(`<h3>Neu beginnen?</h3><p class="lead">Dein bisheriger Spielstand geht dabei verloren.</p><div class="col"><button class="btn" id="mYes">Ja, neu beginnen</button><button class="btn ghost" data-close>Abbrechen</button></div>`);
     $('mYes').onclick=()=>{S.game=null;S.editing=false;page=null;closeSheet();renderToc();show('toc')};return}
-  openSheet(`<h3>Menü</h3><div class="col"><button class="btn ghost" id="mPov">Erzählweise: ${S.pov==='ich'?'Ich-Form, wie ein Roman':'Du-Form, wie ein Spielbuch'}</button><button class="btn ghost" id="mTempo">Kapitellänge: ${(TEMPO[S.tempo]||TEMPO.normal)[0]}</button><button class="btn ghost" id="mLen">Seitenlänge: ${S.laenge==='lang'?'lang':'kurz'}</button><button class="btn ghost" id="mKey">KI-Schlüssel</button><button class="btn ghost" id="mFs">Schriftgröße: ${S.fs||'mittel'}</button><button class="btn ghost" id="mNight">Nachtpapier: ${S.nightp?'an':'aus'}</button><button class="btn ghost" id="mDiff">Rätsel: ${S.diff||'normal'}</button><button class="btn ghost" id="mSound">Klänge: ${S.sound?'an':'aus'}</button>${tts?`<button class="btn ghost" id="mRead">Automatisch vorlesen: ${S.autoRead?'an':'aus'}</button><button class="btn ghost" id="mVoice">Hörspiel-Stimmen: ${S.stimmen?'an':'aus'}</button>`:''}<button class="btn ghost" id="mSlots">Lesezeichen</button><button class="btn ghost" id="mBackup">Spielstand sichern</button><button class="btn ghost" id="mAv">Aussehen ändern</button><button class="btn ghost" id="mNew">Neues Spiel</button><button class="btn ghost" id="mToc">Inhaltsverzeichnis</button><button class="btn ghost" id="mTitle">Buch schließen</button><button class="btn" data-close>Weiterspielen</button></div>`);
+  openSheet(`<h3>Menü</h3><div class="col"><button class="btn ghost" id="mPov">Erzählweise: ${S.pov==='ich'?'Ich-Form, wie ein Roman':'Du-Form, wie ein Spielbuch'}</button><button class="btn ghost" id="mTempo">Kapitellänge: ${(TEMPO[S.tempo]||TEMPO.normal)[0]}</button><button class="btn ghost" id="mLen">Seitenlänge: ${S.laenge==='lang'?'lang':'kurz'}</button>${window.claude?.use?'':'<a class="btn" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">In Claude weiterspielen</a>'}<button class="btn ghost" id="mKey">KI-Schlüssel</button><button class="btn ghost" id="mFs">Schriftgröße: ${S.fs||'mittel'}</button><button class="btn ghost" id="mNight">Nachtpapier: ${S.nightp?'an':'aus'}</button><button class="btn ghost" id="mDiff">Rätsel: ${S.diff||'normal'}</button><button class="btn ghost" id="mSound">Klänge: ${S.sound?'an':'aus'}</button>${tts?`<button class="btn ghost" id="mRead">Automatisch vorlesen: ${S.autoRead?'an':'aus'}</button><button class="btn ghost" id="mVoice">Hörspiel-Stimmen: ${S.stimmen?'an':'aus'}</button>`:''}<button class="btn ghost" id="mSlots">Lesezeichen</button><button class="btn ghost" id="mBackup">Spielstand sichern</button><button class="btn ghost" id="mAv">Aussehen ändern</button><button class="btn ghost" id="mNew">Neues Spiel</button><button class="btn ghost" id="mToc">Inhaltsverzeichnis</button><button class="btn ghost" id="mTitle">Buch schließen</button><button class="btn" data-close>Weiterspielen</button></div>`);
   $('mAv').onclick=()=>{S.editing=true;closeSheet();renderAvatar();$('name').value=S.avatar.name;show('avatar')};
   $('mNew').onclick=()=>menu(true);
   $('mPov').onclick=()=>{S.pov=S.pov==='ich'?'du':'ich';save();menu()};
@@ -1659,8 +1659,13 @@ function addExam(el){const g=S.game;if(g.chapter!==8&&g.chapter!==16)return;cons
   if(g.zeugnisse?.[st]){b.textContent='Zeugnis ansehen';b.onclick=()=>showZeugnis(st)}else{b.textContent='Prüfungswoche ablegen';b.onclick=pruefung}el.append(b)}
 function omaSection(g){const L=(g.anOma||[]);return `<h3 style="font-size:18px;margin:16px 0 8px">Briefe an Oma</h3>${L.map((b,i)=>`<button class="spell" data-oma="${i}"><b>${esc(chLabel(b.ch))}: dein Brief</b><span>${b.antwort?'Oma hat geantwortet':'unterwegs …'}</span></button>`).join('')}<button class="spell" id="nbOma" style="border-color:var(--gold)"><b>✉ Oma einen Brief schreiben</b><span>Ihre Antwort kommt zum nächsten Kapitel.</span></button>`}
 /* ---------- Events ---------- */
-function openBook(){const c=$('cover');if(c.classList.contains('open'))return;c.classList.add('open');const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(()=>{renderToc();show('toc')},rm?0:1250)}
-$('bNew').onclick=openBook;$('cover').onclick=openBook;
+function claudeWahl(){openSheet(`<h3>Wo möchtest du spielen?</h3><p class="lead">Die KI-Spielleiterin, die deine Geschichte erzählt, läuft am einfachsten in Claude, ohne Zusatzkosten über dein Claude-Konto.</p>
+  <div class="col"><a class="btn" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">In Claude spielen (empfohlen)</a><button class="btn ghost" id="cwKey">Eigenen KI-Schlüssel eintragen</button><button class="btn ghost" id="cwLook">Nur ansehen, ohne KI</button></div>
+  <p class="lead" style="margin-top:12px">Dein Spielstand in Claude und hier ist getrennt. Du kannst ihn mit „Spielstand sichern“ im Menü mitnehmen.</p>`);
+  $('cwKey').onclick=kiSchluessel;$('cwLook').onclick=()=>{closeSheet();openBook(1)}}
+let wahlGezeigt=false;
+function openBook(skip){if(!skip&&!sample&&!window.claude?.use&&!wahlGezeigt){wahlGezeigt=true;claudeWahl();return}const c=$('cover');if(c.classList.contains('open'))return;c.classList.add('open');const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;setTimeout(()=>{renderToc();show('toc')},rm?0:1250)}
+$('bNew').onclick=()=>openBook();$('cover').onclick=()=>openBook();
 function renderToc(){
   const g=S.game,cur=g?g.chapter:0;
   const row=ch=>{const reached=g&&ch<=cur,hide=ch>8&&!(g&&cur>8);const k=CH[ch];
@@ -1744,7 +1749,7 @@ function kiSchluessel(){
   <div class="msg" id="pzM">${getKey()?'Ein Schlüssel ist gespeichert.':'Noch kein Schlüssel gespeichert.'}</div>
   <div class="col"><button class="btn" id="kSave">Speichern</button>${getKey()?'<button class="btn ghost" id="kDel">Schlüssel löschen</button>':''}<button class="btn ghost" data-close>Schließen</button></div>`);
   $('kMod').value=getModel();
-  $('kSave').onclick=()=>{const k=$('kKey').value.trim();try{if(k)localStorage.setItem(KEYS,k);localStorage.setItem(MODELS,$('kMod').value)}catch(e){}$('kKey').value='';sample=apiSample();aiState=sample?'ok':'none';closeSheet();toast(sample?'KI-Spielleiterin ist bereit':'Bitte einen Schlüssel eintragen');if(S.screen==='game')renderGame()};
+  $('kSave').onclick=()=>{const k=$('kKey').value.trim();try{if(k)localStorage.setItem(KEYS,k);localStorage.setItem(MODELS,$('kMod').value)}catch(e){}$('kKey').value='';sample=apiSample();aiState=sample?'ok':'none';closeSheet();toast(sample?'KI-Spielleiterin ist bereit':'Bitte einen Schlüssel eintragen');if(sample)$('bClaude').hidden=true;if(S.screen==='game')renderGame()};
   $('kDel')&&($('kDel').onclick=()=>{try{localStorage.removeItem(KEYS)}catch(e){}sample=null;aiState='none';closeSheet();if(S.screen==='game')renderGame()});
 }
 (async()=>{
@@ -1752,6 +1757,7 @@ function kiSchluessel(){
   const s=inClaude?await Promise.resolve(window.claude.use('sample')).catch(()=>null):null;
   const t=inClaude?await Promise.resolve(window.claude.use('tts')).catch(()=>null):null;
   sample=s||apiSample();tts=t||browserTts();aiState=sample?'ok':'none';
+  if(!inClaude&&!sample)$('bClaude').hidden=false;
   if(S.screen==='game')renderGame();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

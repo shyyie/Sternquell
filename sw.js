@@ -1,5 +1,5 @@
 // Kleiner Service Worker: hält das Spiel offline bereit (die KI braucht trotzdem Internet).
-const CACHE = 'sternquell-v1';
+const CACHE = 'sternquell-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/logo.svg'];
 
 self.addEventListener('install', e => {
