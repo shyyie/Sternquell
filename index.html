@@ -893,6 +893,7 @@ function renderGame(){
         d.innerHTML=`<div><b>${p.brief?'✉ ':'✦ Rätsel: '}${esc(p.titel)}</b><span>${done?(p.brief?'Die versteckte Botschaft ist gefunden.':'Gelöst'):esc(p.text)}</span></div>`;
         if(!done||p.brief){const b=document.createElement('button');b.className='btn';b.textContent=p.brief?'Brief lesen':'Rätsel lösen';b.onclick=()=>puzzle(e.id);d.append(b)}}
       else if(e.w==='ende'){const E=ENDEN[e.id];d.className='endpage';d.innerHTML=`<small>Dein Ende</small><h3>${esc(E[0])}</h3><p>${esc(E[1])}</p><cite>${e.id in ENDEN2?'Eines von drei möglichen Enden der zweiten Staffel':'Eines von vier möglichen Enden der ersten Staffel'}</cite>`}
+      else if(e.w==='mini'){const M={trank:['Tränke brauen','Jetzt bist du dran: Braue den Trank.'],sterne:['Sternkunde','Merk dir, in welcher Reihenfolge die Sterne aufleuchten.'],duell:['Zauberduell','Zeig, was du kannst.']}[e.id];d.className='card'+(e.done?' done':'');d.innerHTML=`<div><b>✦ ${M[0]}</b><span>${e.done?esc(e.res||'Erledigt'):M[1]}</span></div>`;if(!e.done){const b=document.createElement('button');b.className='btn';b.textContent='Spielen';b.onclick=()=>storyMini(i);d.append(b)}}
       else if(e.w==='zeugnis'||e.w==='omaBrief'){d.className='card';d.innerHTML=e.w==='zeugnis'?`<div><b>✎ Dein Zeugnis</b><span>Das Schuljahr ist vorbei. Direktorin Marbach hat dein Zeugnis unterschrieben.</span></div>`:`<div><b>✉ Omas Antwort</b><span>Ein Nebelfalke bringt dir Omas Antwort auf deinen Brief.</span></div>`;const b=document.createElement('button');b.className='btn';b.textContent='Lesen';b.onclick=()=>e.w==='zeugnis'?showZeugnis(e.st):omaLesen(e.i);d.append(b)}
       else if(e.w==='pokal'){d.className='endpage';d.innerHTML=`<small>Hauspokal ${e.st===2?'des zweiten':'des ersten'} Schuljahres</small><h3>Haus ${esc(e.sieger)} gewinnt!</h3><p>${e.rang.map(([h,p],k)=>(k+1)+'. '+esc(h)+': '+p).join(' · ')}</p><cite>${e.sieger===g.haus?'Dein Haus jubelt, und jemand schüttet dir Kürbissaft über den Kopf.':'Nächstes Jahr holt ihr ihn euch.'}</cite>`}
       else if(e.w==='pending'){d.className='choice';d.textContent='Du: '+e.t}
@@ -980,6 +981,7 @@ WICHTIGE ENTSCHEIDUNGEN: ${g.entscheidungen.slice(-10).join(' ')||'(keine)'}
 HINWEISE IM NOTIZBUCH: ${g.hinweise.slice(-10).join(' ')||'(keine)'}
 - figur: Erfährt die Spielerin gerade etwas Neues, Persönliches über eine Figur (z. B. Milas Familie, Finns Ängste), dann {"name":"...","fakt":"kurzer Satz"}, sonst null.
 JAHRESZEIT: ${SEASON(g.chapter)}. Lass Wetter und Jahreszeit in den Beschreibungen spürbar werden.
+- minispiel: Wenn die Szene gerade genau so eine Situation ist, starte ein Minispiel: "trank" (Trankstunde oder Trank brauen), "sterne" (Sternkunde, Sterne beobachten, sich eine Folge merken) oder "duell" (Übungsduell oder Kräftemessen mit Bent Kröger oder anderen). Höchstens eins pro Station und nur, wenn es natürlich passt; sonst null. Erzähle dann nur bis zum Beginn der Aufgabe, das Ergebnis bekommst du danach.
 - hauspunkte: Wenn eine Lehrkraft ihrem Haus gerade Punkte gibt oder abzieht, die Zahl (-10 bis 20), sonst 0. Lehrkräfte vergeben Punkte für gute Leistungen, Mut und Hilfsbereitschaft und ziehen sie für Regelbrüche ab, wenn sie erwischt wird.
 
 LETZTE SZENEN:
@@ -988,7 +990,7 @@ ${recent||'(Kapitelbeginn)'}
 ${hidden?'ANWEISUNG: '+action:'NEUE AKTION DER SPIELERIN: '+JSON.stringify(action)}
 
 Antworte NUR mit einem JSON-Objekt in genau dieser Form:
-{"text":"...","ort":"...","vorschlaege":["...","...","..."],"station":${g.beat},"haus":null,"neuerZauber":null,"notiz":"","hinweis":"","entscheidung":"","vertrauen":{"Mila":0,"Finn":0,"Liora":0},"verraten":false,"hauspunkte":0,"figur":null,"kapitelEnde":false${g.frei?',"freizeitEnde":false':''}}
+{"text":"...","ort":"...","vorschlaege":["...","...","..."],"station":${g.beat},"haus":null,"neuerZauber":null,"notiz":"","hinweis":"","entscheidung":"","vertrauen":{"Mila":0,"Finn":0,"Liora":0},"verraten":false,"hauspunkte":0,"figur":null,"minispiel":null,"kapitelEnde":false${g.frei?',"freizeitEnde":false':''}}
 station ist die Station NACH dieser Antwort (${g.frei?g.beat:g.beat+' oder '+Math.min(g.beat+1,4)}). neuerZauber ist entweder null oder {"name":"...","wirkung":"...","eigen":true/false}.`;
 }
 
@@ -1024,6 +1026,7 @@ async function act(text,retry,hidden){
     if(r.vertrauen&&typeof r.vertrauen==='object')for(const f of FREUNDE){const d=Math.max(-2,Math.min(2,Math.round(Number(r.vertrauen[f])||0)));if(d){g.vertrauen[f]=Math.max(0,Math.min(10,g.vertrauen[f]+d));g.log.push({w:'note',t:(d>0?'♡ ':'· ')+f+(d>0?' vertraut dir mehr.':' ist enttäuscht von dir.')})}}
     if(r.verraten===true)g.verraten++;
     const hp=Math.max(-10,Math.min(20,Math.round(Number(r.hauspunkte)||0)));if(hp)addPoints(hp);
+    {const ms=['trank','sterne','duell'].includes(r.minispiel)?r.minispiel:null,key=g.chapter+'-'+g.beat+(g.frei?'f':'');if(ms&&g.miniAt!==key&&!g.log.some(e=>e.w==='mini'&&!e.done)){g.miniAt=key;g.log.push({w:'mini',id:ms})}}
     g.vorschlaege=Array.isArray(r.vorschlaege)?r.vorschlaege.filter(v=>typeof v==='string'&&v.trim()).slice(0,3).map(v=>v.trim().slice(0,60)):[];
     if(g.frei){g.frei.zuege=(g.frei.zuege||0)+1;
       if((r.freizeitEnde===true&&g.frei.zuege>=2)||g.frei.zuege>=6){const fid=g.frei.id;if(['mila','finn','liora'].includes(fid)&&(g.nebenIdx[fid]||0)>=4&&!(g.questDone||{})[fid]){g.questDone=g.questDone||{};g.questDone[fid]=1;const F={mila:'Mila',finn:'Finn',liora:'Liora'}[fid];g.vertrauen[F]=Math.min(10,g.vertrauen[F]+2);g.log.push({w:'note',t:'♡ Die Nebengeschichte mit '+F+' ist abgeschlossen. '+F+' vertraut dir jetzt noch mehr.'})}g.log.push({w:'note',t:'☾ Die Freizeit ist vorbei.'});g.frei=null;g.vorschlaege=[]}}
@@ -1096,7 +1099,15 @@ function freizeit(){
   });
   $('sheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{g.freiLeft--;save();({trank:gameTrank,sterne:gameSterne,duell:gameDuell})[b.dataset.m]()});
 }
+let mgCtx=null;
+function storyMini(i){const g=S.game,e=g.log[i];if(!e||e.done||busy)return;mgCtx={mode:'story',i};({trank:gameTrank,sterne:gameSterne,duell:gameDuell})[e.id]()}
+function uebungsraum(){openSheet(`<h3>Übungsraum</h3><p class="lead">Hier kannst du jederzeit üben. Übungen zählen nicht für Hauspunkte und Zeugnis, machen aber Spaß.</p><div class="col">
+  <button class="spell" id="uT"><b>Tränke brauen</b><span>Ein Rezept entschlüsseln und brauen</span></button><button class="spell" id="uS"><b>Sternkunde</b><span>Sternfolgen merken</span></button><button class="spell" id="uD"><b>Zauberduell</b><span>Gegen Bent Kröger</span></button><button class="btn ghost" data-close>Schließen</button></div>`);
+  $('uT').onclick=()=>{mgCtx={mode:'practice'};gameTrank()};$('uS').onclick=()=>{mgCtx={mode:'practice'};gameSterne()};$('uD').onclick=()=>{mgCtx={mode:'practice'};gameDuell()}}
 function mgDone(label,pts,text){
+  if(mgCtx?.mode==='practice'){mgCtx=null;toast('Übung: '+text);if(pts>=10)burst(24);return}
+  const story=mgCtx?.mode==='story'?mgCtx:null;mgCtx=null;
+  if(story){const e=S.game.log[story.i];if(e){e.done=true;e.res=text}setTimeout(()=>act(`Ergebnis des Minispiels „${label}“: ${text} ${pts>=10?'Es ist gut gelaufen.':'Es ist nicht gut gelaufen.'} Erzähle, was daraus folgt, und mach an der aktuellen Station weiter.`,false,true),700)}
   const g=S.game;g.mg=g.mg||{};g.stats=g.stats||{};const ST=(k,ok,n)=>{const a=g.stats[k]=g.stats[k]||[0,0];a[0]+=ok;a[1]+=n};if(label==='Tränke brauen')ST('trank',pts>=10?1:0,1);if(label==='Sternkunde')ST('sterne',pts>=20?3:Math.floor(pts/5),3);if(label==='Zauberduell')ST('duell',pts>=10?1:0,1);if(label==='Tränke brauen'&&pts>=10)g.mg.trankOk=1;if(label==='Sternkunde'&&pts>=20)g.mg.stern3=1;if(label==='Zauberduell'){g.mg.duell=1;if(pts>=10)g.mg.duellSieg=1}
   g.log.push({w:'note',t:(g.pruef?'☾ Prüfung: ':'☾ Übungsstunde: ')+label+'. '+text});checkExtras(g);addPoints(pts,label);if(pts>=10)setTimeout(()=>burst(30),200);save();renderGame();
   if(g.pruef)setTimeout(nextExam,900);
@@ -1319,7 +1330,7 @@ function book(){
 function menu(confirm){
   if(confirm){openSheet(`<h3>Neu beginnen?</h3><p class="lead">Dein bisheriger Spielstand geht dabei verloren.</p><div class="col"><button class="btn" id="mYes">Ja, neu beginnen</button><button class="btn ghost" data-close>Abbrechen</button></div>`);
     $('mYes').onclick=()=>{S.game=null;S.editing=false;page=null;closeSheet();renderToc();show('toc')};return}
-  openSheet(`<h3>Menü</h3><div class="col"><button class="btn ghost" id="mPov">Erzählweise: ${S.pov==='ich'?'Ich-Form, wie ein Roman':'Du-Form, wie ein Spielbuch'}</button><button class="btn ghost" id="mTempo">Kapitellänge: ${(TEMPO[S.tempo]||TEMPO.normal)[0]}</button><button class="btn ghost" id="mLen">Seitenlänge: ${S.laenge==='lang'?'lang':'kurz'}</button>${window.claude?.use?'':'<a class="btn" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">In Claude weiterspielen</a>'}<button class="btn ghost" id="mKey">KI-Schlüssel</button><button class="btn ghost" id="mFs">Schriftgröße: ${S.fs||'mittel'}</button><button class="btn ghost" id="mNight">Nachtpapier: ${S.nightp?'an':'aus'}</button><button class="btn ghost" id="mDiff">Rätsel: ${S.diff||'normal'}</button><button class="btn ghost" id="mSound">Klänge: ${S.sound?'an':'aus'}</button>${tts?`<button class="btn ghost" id="mRead">Automatisch vorlesen: ${S.autoRead?'an':'aus'}</button><button class="btn ghost" id="mVoice">Hörspiel-Stimmen: ${S.stimmen?'an':'aus'}</button>`:''}<button class="btn ghost" id="mSlots">Lesezeichen</button><button class="btn ghost" id="mBackup">Spielstand sichern</button><button class="btn ghost" id="mAv">Aussehen ändern</button><button class="btn ghost" id="mNew">Neues Spiel</button><button class="btn ghost" id="mToc">Inhaltsverzeichnis</button><button class="btn ghost" id="mTitle">Buch schließen</button><button class="btn" data-close>Weiterspielen</button></div>`);
+  openSheet(`<h3>Menü</h3><div class="col"><button class="btn ghost" id="mPov">Erzählweise: ${S.pov==='ich'?'Ich-Form, wie ein Roman':'Du-Form, wie ein Spielbuch'}</button><button class="btn ghost" id="mTempo">Kapitellänge: ${(TEMPO[S.tempo]||TEMPO.normal)[0]}</button><button class="btn ghost" id="mLen">Seitenlänge: ${S.laenge==='lang'?'lang':'kurz'}</button>${window.claude?.use?'':'<a class="btn" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">In Claude weiterspielen</a>'}<button class="btn ghost" id="mKey">KI-Schlüssel</button><button class="btn ghost" id="mFs">Schriftgröße: ${S.fs||'mittel'}</button><button class="btn ghost" id="mNight">Nachtpapier: ${S.nightp?'an':'aus'}</button><button class="btn ghost" id="mDiff">Rätsel: ${S.diff||'normal'}</button><button class="btn ghost" id="mSound">Klänge: ${S.sound?'an':'aus'}</button>${tts?`<button class="btn ghost" id="mRead">Automatisch vorlesen: ${S.autoRead?'an':'aus'}</button><button class="btn ghost" id="mVoice">Hörspiel-Stimmen: ${S.stimmen?'an':'aus'}</button>`:''}<button class="btn ghost" id="mUeb">Übungsraum</button><button class="btn ghost" id="mSlots">Lesezeichen</button><button class="btn ghost" id="mBackup">Spielstand sichern</button><button class="btn ghost" id="mAv">Aussehen ändern</button><button class="btn ghost" id="mNew">Neues Spiel</button><button class="btn ghost" id="mToc">Inhaltsverzeichnis</button><button class="btn ghost" id="mTitle">Buch schließen</button><button class="btn" data-close>Weiterspielen</button></div>`);
   $('mAv').onclick=()=>{S.editing=true;closeSheet();renderAvatar();$('name').value=S.avatar.name;show('avatar')};
   $('mNew').onclick=()=>menu(true);
   $('mPov').onclick=()=>{S.pov=S.pov==='ich'?'du':'ich';save();menu()};
@@ -1333,6 +1344,7 @@ function menu(confirm){
   $('mFs').onclick=()=>{const o=['klein','mittel','groß'];S.fs=o[(o.indexOf(S.fs||'mittel')+1)%3];applyRead();save();menu()};
   $('mNight').onclick=()=>{S.nightp=!S.nightp;applyRead();save();menu()};
   $('mDiff').onclick=()=>{const o=['leicht','normal','schwer'];S.diff=o[(o.indexOf(S.diff||'normal')+1)%3];save();menu()};
+  $('mUeb').onclick=uebungsraum;
   $('mSlots').onclick=slots;$('mBackup').onclick=backup;
   $('mRead')&&($('mRead').onclick=()=>{S.autoRead=!S.autoRead;save();if(!S.autoRead)tts?.stop?.();menu()});
 }
