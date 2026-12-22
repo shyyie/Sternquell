@@ -373,6 +373,7 @@ const WELT=`Du bist die Spielleiterin des Text-Abenteuers „Die Erbin von Stern
 
 ERZÄHLSTIL: wie ein gutes deutsches Jugend-Mystery-Buch. Humorvoll und ein bisschen selbstironisch, mit trockenen, witzigen Dialogen und lebendigen Figuren mit Macken. Dazu warmherzig, mit echten Freundschaften und manchmal einem leisen Kribbeln im Bauch. Alte Familien mit strengen Traditionen, Familiengeheimnisse, geheime Logen mit Ritualen, Prophezeiungen und Andeutungen, bei denen die Erwachsenen mehr wissen, als sie sagen. Ganz normaler Schulalltag (Hausaufgaben, Mensa, nervige Mitschüler) direkt neben echter Magie. Dazu Natur, Wind, Weite und Freiheit: Dünen, Meer, Pferde, Ausritte im Morgennebel. Konkrete Sinneseindrücke statt großer Worte.
 SPANNUNG: Jede Seite endet mit einem kleinen Haken: ein Geräusch, eine Entdeckung, eine Frage, ein Blick, eine Entscheidung, die drängt. Baue falsche Fährten und Verdächtige ein, lass Nebenfiguren eigene Ziele und Geheimnisse haben und erhöhe den Druck langsam (Zeitdruck, Gefahr, drohende Entdeckung). Wechsle ruhige, witzige und gemütliche Momente mit spannenden ab, wie in einem guten Buch. Wiederhole dich nie.
+UNBEKANNTE FIGUREN: Beschreibe Fremde nie nur als „eine Gestalt“ oder „jemand“. Gib jeder unbekannten Person sofort ein unverwechselbares Merkmal und einen festen Beinamen (z. B. „die Frau mit dem Rabenring“, „der Maskierte mit der heiseren Stimme“, „die kleine Gestalt mit dem Glöckchen am Handschuh“) und verwende genau diesen Beinamen jedes Mal wieder. Jedes Mitglied des Zirkels hat ein eigenes Erkennungszeichen an Maske oder Umhang. Führe höchstens zwei neue Unbekannte pro Kapitel ein und lass lieber bekannte Unbekannte wieder auftauchen. Wird eine Unbekannte enttarnt, sag es klar.
 MYSTERIUM IST DAS WICHTIGSTE: Im Mittelpunkt steht immer das Geheimnis um die Urzauberin, das Erbe der Spielerin und ihre besondere Magie. Streue in fast jede Szene ein kleines seltsames Detail oder einen Hinweis (ein Blick, der zu lange dauert, ein Satz, der abbricht, ein Porträt, dessen Augen folgen, ein Wort in einer alten Sprache). Beantworte Fragen nie ganz, sondern lass Spannung und offene Fragen zurück, außer die Station verlangt eine Enthüllung.
 
 WELT: Die Akademie Sternquell ist ein altes Backsteinschloss auf einer Klippe der Insel Sternquell in der Nordsee, mit Türmen, einem verbotenen Ostflügel, einem Observatorium, einem verzauberten Sternenwald, Gängen, die manchmal ihre Richtung ändern, und Fluren voller Ahnenporträts. Auf der Insel gibt es Dünen, Watt, einen alten Leuchtturm, ein kleines Inseldorf mit Reetdächern und das Gestüt der Akademie mit Nebelrössern, auf denen man reiten lernt. Gegründet vor tausend Jahren von der Urzauberin Aurelia, die die Magie in die Welt brachte und spurlos verschwand. Alle glauben, ihre Linie sei ausgestorben. Alle Zauber stehen im Großen Zauberbuch; seit Aurelia hat niemand je einen neuen Zauber erschaffen. Jeder braucht einen Zauberstab, um zu zaubern. Häuser: Lumen (Gold/Weiß, mutig, warmherzig), Nebelfeder (Silber/Blau, neugierig, klug), Wurzelherz (Grün/Braun, treu, fürsorglich), Sturmglanz (Violett/Schwarz, ehrgeizig, freiheitsliebend). Bei der Aufnahme legt man die Hand auf den Hauskristall, der in der Farbe eines Hauses leuchtet.
@@ -638,8 +639,19 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
 
 /* ---------- Avatar ---------- */
+const ERBE=[
+ [g=>g.faehig.length>=1,'Ein goldener Schimmer liegt in deinen Augen, wenn du zauberst.'],
+ [g=>g.faehig.includes('Eigene Zaubersprüche erschaffen'),'Eine erste goldene Strähne ist in deinem Haar gewachsen.'],
+ [g=>g.faehig.length>=4,'Weitere goldene Strähnen, und auf deinen Wangen glitzern winzige goldene Sommersprossen.'],
+ [g=>g.faehig.includes('Heilen'),'Deine Augen sind jetzt ganz golden.'],
+ [g=>!!g.tree.aurelia,'Ein kleines Sternenmal ist auf deiner Stirn erschienen, und manchmal umgibt dich ein goldener Schimmer.'],
+ [g=>g.chapter>=11,'Deine Haarspitzen leuchten golden wie Sonnenlicht im Wasser.'],
+ [g=>g.chapter>=15,'Winzige Lichtfunken tanzen um dich, wenn du starke Gefühle hast.']];
+function erbeLv(g){return g?ERBE.filter(e=>e[0](g)).length:0}
+function erbeText(g){const n=erbeLv(g);return n?ERBE.slice(0,n).map(e=>e[1]).join(' '):'(noch nichts Sichtbares)'}
 function avatarSVG(a,npc){
   const h=a.hair,sk=a.skin,acc=a.acc||[],robe=!npc&&acc.includes('hausumhang')&&S.game?.haus?HAUSFARBE[S.game.haus]:a.robe;
+  const lv=!npc&&S.game&&!a.erbeAus?erbeLv(S.game):0,GO='#f1c85a',longH=['lang','locken','pony','zoepfe'].includes(a.style);
   let back='',front='';
   const cap=`<path d="M33 64 Q29 30 60 29 Q91 30 87 64 Q82 46 68 44 Q58 52 44 47 Q37 52 33 64Z" fill="${h}"/>`;
   if(a.style==='lang') back=`<path d="M31 60 Q28 26 60 25 Q92 26 89 60 L94 122 Q60 132 26 122Z" fill="${h}"/>`;
@@ -653,9 +665,11 @@ function avatarSVG(a,npc){
   if(a.style==='locken'){back=`<path d="M30 62 Q28 28 60 27 Q92 28 90 62 L92 100 L28 100Z" fill="${h}"/>`;
     [[28,58],[26,74],[28,90],[34,104],[92,58],[94,74],[92,90],[86,104],[40,30],[60,24],[80,30],[32,42],[88,42]].forEach(([x,y])=>back+=`<circle cx="${x}" cy="${y}" r="10" fill="${h}"/>`)}
   if(!front) front=a.style==='locken'?cap+`<circle cx="46" cy="40" r="8" fill="${h}"/><circle cx="62" cy="36" r="8" fill="${h}"/><circle cx="76" cy="41" r="7" fill="${h}"/>`:cap;
-  const eye=x=>`<ellipse cx="${x}" cy="65" rx="5" ry="5.6" fill="#fff"/><circle cx="${x}" cy="65.6" r="3.6" fill="${a.eyes}"/><circle cx="${x}" cy="65.8" r="1.6" fill="#1a1020"/><circle cx="${x+1.3}" cy="64.2" r="1.1" fill="#fff"/>`;
+  const eye=x=>`<ellipse cx="${x}" cy="65" rx="5" ry="5.6" fill="#fff"/><circle cx="${x}" cy="65.6" r="3.6" fill="${lv>=4?'#e9b949':a.eyes}"${lv>=1?' stroke="#f8dd8c" stroke-width=".9"':''}/><circle cx="${x}" cy="65.8" r="1.6" fill="#1a1020"/><circle cx="${x+1.3}" cy="64.2" r="1.1" fill="#fff"/>`;
   return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar">
+  ${lv>=5?'<defs><radialGradient id="aurG"><stop offset=".55" stop-color="#f8dd8c" stop-opacity=".5"/><stop offset="1" stop-color="#f8dd8c" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="66" r="60" fill="url(#aurG)" class="glow"/>':''}
   ${back}
+  ${lv>=3&&longH?`<path d="M31 78 Q28 98 31 118" stroke="${GO}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M89 80 Q92 98 89 116" stroke="${GO}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:''}
   <path d="M18 140 Q20 100 60 96 Q100 100 102 140Z" fill="${robe}"/>${!npc&&acc.includes('hausumhang')&&S.game?.haus?'<path d="M30 140 Q34 112 52 102 M90 140 Q86 112 68 102" stroke="#f8dd8c" stroke-width="2" fill="none" opacity=".7"/>':''}
   <path d="M18 140 Q20 100 60 96 Q100 100 102 140" fill="none" stroke="#0004" stroke-width="1"/>
   <rect x="53" y="84" width="14" height="16" rx="4" fill="${sk}"/>
@@ -669,6 +683,11 @@ function avatarSVG(a,npc){
   <path d="M60 70 Q58 74 61 75" stroke="#0003" stroke-width="1.4" fill="none"/>
   <path d="M54 80 Q60 84.5 66 80" stroke="#9a4b55" stroke-width="2" fill="none" stroke-linecap="round"/>
   ${front}
+  ${lv>=2?`<path d="M50 31 Q42 44 40 62" stroke="${GO}" stroke-width="3" fill="none" stroke-linecap="round"/>`:''}
+  ${lv>=3?`<path d="M70 31 Q78 44 80 60" stroke="${GO}" stroke-width="2.6" fill="none" stroke-linecap="round"/><g fill="${GO}"><circle cx="41" cy="72" r=".9"/><circle cx="45" cy="75" r=".8"/><circle cx="43" cy="77.5" r=".7"/><circle cx="79" cy="72" r=".9"/><circle cx="75" cy="75" r=".8"/><circle cx="77" cy="77.5" r=".7"/></g>`:''}
+  ${lv>=5?'<polygon points="60,43 61.3,46.2 64.5,46.5 62,48.6 62.8,51.8 60,50 57.2,51.8 58,48.6 55.5,46.5 58.7,46.2" fill="#fff4c4"/>':''}
+  ${lv>=6?(longH?`<path d="M27 112 l3 9 M33 116 l1 8 M93 112 l-3 9 M87 116 l-1 8" stroke="${GO}" stroke-width="3" stroke-linecap="round"/>`:`<path d="M33 62 l1 7 M87 62 l-1 7 M40 47 l-2 6 M80 47 l2 6" stroke="${GO}" stroke-width="3" stroke-linecap="round"/>`):''}
+  ${lv>=7?'<g fill="#fff4c4"><circle class="tw" cx="16" cy="40" r="1.8"/><circle class="tw" style="animation-delay:-1s" cx="104" cy="34" r="1.6"/><circle class="tw" style="animation-delay:-2s" cx="12" cy="88" r="1.4"/><circle class="tw" style="animation-delay:-.5s" cx="108" cy="84" r="1.8"/></g>':''}
   ${acc.includes('haarband')?'<path d="M35 50 Q60 30 85 50" stroke="#e9b949" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="60" cy="38" r="3" fill="#fff4c4"/>':''}
   ${acc.includes('brille')?'<g fill="none" stroke="#3a2a1a" stroke-width="1.8"><circle cx="50" cy="65" r="7"/><circle cx="70" cy="65" r="7"/><path d="M57 65 h6"/></g>':''}
   ${acc.includes('sternkette')?'<path d="M50 99 Q60 112 70 99" stroke="#e9b949" stroke-width="1.2" fill="none"/><polygon points="60,108 62,112 66,112 63,115 64,119 60,117 56,119 57,115 54,112 58,112" fill="#f8dd8c"/>':''}
@@ -798,7 +817,7 @@ function renderTitle(){$('titleArt').innerHTML=`<svg viewBox="0 0 400 800" prese
 
 function kleidGroup(){
   const g=S.game,have=g?.kleidung||[],acc=S.avatar.acc||[];
-  return `<div class="grp"><h3>Kleidung und Schmuck</h3><div class="opts">${KLEID.map(([id,n,hint])=>have.includes(id)
+  return (erbeLv(g)?`<div class="grp"><h3>Dein Erbe</h3><div class="opts"><button class="opt" data-erbe="1" aria-pressed="${!S.avatar.erbeAus}">Goldene Veränderungen zeigen</button></div></div>`:'')+`<div class="grp"><h3>Kleidung und Schmuck</h3><div class="opts">${KLEID.map(([id,n,hint])=>have.includes(id)
     ?`<button class="opt" data-acc="${id}" aria-pressed="${acc.includes(id)}">${n}</button>`
     :`<button class="opt" disabled style="opacity:.45" title="${hint}">${n} · ${hint}</button>`).join('')}</div></div>`;
 }
@@ -967,6 +986,7 @@ TEMPO: ${(TEMPO[S.tempo]||TEMPO.normal)[2]}${ende}`;
 SPIELERIN: Sie heißt ${a.name} (ein Mädchen). Aussehen: ${look}. Haus: ${g.haus||'noch keins'}.
 MAGIE: ${magie}
 FÄHIGKEITEN: ${g.faehig.join(', ')||'noch keine besonderen'}.
+SICHTBARES ERBE (ihr Aussehen verändert sich mit ihrer Kraft): ${erbeText(g)} Andere bemerken das manchmal: Freunde fragen nach, Lehrkräfte schauen genauer hin, und für den Zirkel ist es ein Zeichen. Sie kann es mit Mütze, Kapuze oder einem Tarnzauber zu verbergen versuchen.
 FUNKE KANN: ${FUNKE.filter(f=>f[0](g)).map(f=>f[1]).join(' ')||'(noch nicht erschienen)'}
 Bekannte Buch-Zauber: ${g.zauber.map(z=>z.name+' ('+z.wirkung+')').join('; ')}.
 Eigene Zauber: ${g.eigene.map(z=>z.name+' ('+z.wirkung+')').join('; ')||'(keine)'}.
@@ -974,11 +994,13 @@ Eigene Zauber: ${g.eigene.map(z=>z.name+' ('+z.wirkung+')').join('; ')||'(keine)
 ${teil}
 
 GEDÄCHTNIS DER GESCHICHTE: ${g.notes.join(' ')||'(noch nichts)'}
+BEKANNTE UNBEKANNTE (verwende genau diese Beinamen wieder): ${(g.fremde||[]).map(f=>f.name+' ('+f.merkmal+')').join('; ')||'(noch keine)'}
 BEKANNTE ZEILEN DER PROPHEZEIUNG${st===2?' DER ZWEITEN STAFFEL':''}: ${pn?pr.slice(0,pn).map((z,i)=>(i+1)+'. '+z).join(' '):'(keine)'}
 GELÖSTE RÄTSEL: ${Object.keys(PUZ).filter(k=>g.raetsel[k]).map(k=>k+' ('+(PUZ[k].loesung||PUZ[k].antworten?.[0]||PUZ[k].opts?.[PUZ[k].richtig])+')').join(', ')||'(keine)'}
 VERTRAUEN (0 bis 10): ${FREUNDE.map(f=>f+' '+g.vertrauen[f]).join(', ')}. Vertrauen 5 oder mehr: ${helfer.join(', ')||'niemand'}.
 WICHTIGE ENTSCHEIDUNGEN: ${g.entscheidungen.slice(-10).join(' ')||'(keine)'}
 HINWEISE IM NOTIZBUCH: ${g.hinweise.slice(-10).join(' ')||'(keine)'}
+- unbekannt: Taucht eine neue unbekannte Person auf oder erfährt sie etwas Neues über eine bekannte Unbekannte, dann {"name":"fester Beiname","merkmal":"kurzer Satz, woran man sie erkennt oder was man weiß"}, sonst null.
 - figur: Erfährt die Spielerin gerade etwas Neues, Persönliches über eine Figur (z. B. Milas Familie, Finns Ängste), dann {"name":"...","fakt":"kurzer Satz"}, sonst null.
 JAHRESZEIT: ${SEASON(g.chapter)}. Lass Wetter und Jahreszeit in den Beschreibungen spürbar werden.
 - minispiel: Wenn die Szene gerade genau so eine Situation ist, starte ein Minispiel: "trank" (Trankstunde oder Trank brauen), "sterne" (Sternkunde, Sterne beobachten, sich eine Folge merken) oder "duell" (Übungsduell oder Kräftemessen mit Bent Kröger oder anderen). Höchstens eins pro Station und nur, wenn es natürlich passt; sonst null. Erzähle dann nur bis zum Beginn der Aufgabe, das Ergebnis bekommst du danach.
@@ -990,7 +1012,7 @@ ${recent||'(Kapitelbeginn)'}
 ${hidden?'ANWEISUNG: '+action:'NEUE AKTION DER SPIELERIN: '+JSON.stringify(action)}
 
 Antworte NUR mit einem JSON-Objekt in genau dieser Form:
-{"text":"...","ort":"...","vorschlaege":["...","...","..."],"station":${g.beat},"haus":null,"neuerZauber":null,"notiz":"","hinweis":"","entscheidung":"","vertrauen":{"Mila":0,"Finn":0,"Liora":0},"verraten":false,"hauspunkte":0,"figur":null,"minispiel":null,"kapitelEnde":false${g.frei?',"freizeitEnde":false':''}}
+{"text":"...","ort":"...","vorschlaege":["...","...","..."],"station":${g.beat},"haus":null,"neuerZauber":null,"notiz":"","hinweis":"","entscheidung":"","vertrauen":{"Mila":0,"Finn":0,"Liora":0},"verraten":false,"hauspunkte":0,"figur":null,"unbekannt":null,"minispiel":null,"kapitelEnde":false${g.frei?',"freizeitEnde":false':''}}
 station ist die Station NACH dieser Antwort (${g.frei?g.beat:g.beat+' oder '+Math.min(g.beat+1,4)}). neuerZauber ist entweder null oder {"name":"...","wirkung":"...","eigen":true/false}.`;
 }
 
@@ -1009,7 +1031,7 @@ async function act(text,retry,hidden){
     if(!r||typeof r.text!=='string'||!r.text.trim())throw {code:'bad'};
     aiState='ok';S.lastPlay=Date.now();
     if(ORTE[r.ort])g.ort=r.ort;
-    g.log.push({w:'gm',t:r.text.trim(),ort:g.ort});g.besucht=g.besucht||{};g.besucht[g.ort]=1;figFact(g,r.figur);
+    g.log.push({w:'gm',t:r.text.trim(),ort:g.ort});g.besucht=g.besucht||{};g.besucht[g.ort]=1;figFact(g,r.figur);fremdFact(g,r.unbekannt);
     const st=Number(r.station);
     if(!g.frei&&!hidden)g.stZ=(g.stZ||0)+1;
     if(!g.frei&&st===g.beat+1&&st<=4){g.beat=st;g.stZ=0;reach(g,st)}
@@ -1273,8 +1295,10 @@ function notebook(tab){
       +`<h3 style="font-size:18px;margin:14px 0 8px">Bonusrätsel</h3>`+Object.keys(PUZ).filter(k=>PUZ[k].bonus).map(k=>{const p=PUZ[k],open=na>=p.bonus;return open?`<button class="spell" data-bo="${k}" style="border-color:var(--gold)"><b>${esc(p.titel)}${(g.bonus||{})[k]?' ✪':''}</b><span>${esc(p.text)}</span></button>`:`<div class="locked" style="margin-bottom:8px">${esc(p.titel)} · ab ${p.bonus} Abzeichen</div>`}).join('');
   }
   if(noteTab==='figuren'){
-    const met=FIG.filter(f=>f.met(g)),rest=FIG.length-met.length;
-    body=met.map(f=>`<div class="spell" style="display:flex;gap:12px;align-items:flex-start"><div style="width:64px;flex:none;border-radius:50%;overflow:hidden;background:#2d2570">${figPortrait(f)}</div><div><b>${esc(f.id==='Elara'?'Elara, deine Mama':f.id)}</b><span>${esc(f.info)}</span>${FREUNDE.includes(f.id)?`<span>Vertrauen: ${g.vertrauen[f.id]}/10 · Nebengeschichte ${Math.min(4,g.nebenIdx[f.id.toLowerCase()]||0)}/4${(g.questDone||{})[f.id.toLowerCase()]?' ✓':''}</span>`:''}${(g.figuren[f.id]||[]).map(x=>`<span>✦ ${esc(x)}</span>`).join('')}</div></div>`).join('')
+    const met=FIG.filter(f=>f.met(g)),rest=FIG.length-met.length,el=erbeLv(g);
+    body=`<div class="spell" style="display:flex;gap:12px;align-items:flex-start;border-color:var(--gold)"><div style="width:72px;flex:none;border-radius:50%;overflow:hidden;background:#2d2570">${avatarSVG(S.avatar)}</div><div><b>${esc(S.avatar.name)} (du)</b><span>Dein Erbe: Stufe ${el} von ${ERBE.length}</span>${ERBE.slice(0,el).map(e=>`<span>✧ ${esc(e[1])}</span>`).join('')}${el<ERBE.length?'<span>○ Dein Erbe zeigt sich noch weiter …</span>':''}</div></div>`
+      +(g.fremde?.length?`<h3 style="font-size:18px;margin:14px 0 8px">Unbekannte</h3>`+g.fremde.map(f=>`<div class="spell"><b>${esc(f.name)}</b>${f.notes.map(x=>`<span>✦ ${esc(x)}</span>`).join('')}<span>zuerst gesehen: ${esc(chLabel(f.ch))}</span></div>`).join(''):'')
+      +`<h3 style="font-size:18px;margin:14px 0 8px">Bekannte</h3>`+met.map(f=>`<div class="spell" style="display:flex;gap:12px;align-items:flex-start"><div style="width:64px;flex:none;border-radius:50%;overflow:hidden;background:#2d2570">${figPortrait(f)}</div><div><b>${esc(f.id==='Elara'?'Elara, deine Mama':f.id)}</b><span>${esc(f.info)}</span>${FREUNDE.includes(f.id)?`<span>Vertrauen: ${g.vertrauen[f.id]}/10 · Nebengeschichte ${Math.min(4,g.nebenIdx[f.id.toLowerCase()]||0)}/4${(g.questDone||{})[f.id.toLowerCase()]?' ✓':''}</span>`:''}${(g.figuren[f.id]||[]).map(x=>`<span>✦ ${esc(x)}</span>`).join('')}</div></div>`).join('')
       +(rest?`<p class="empty">${rest} weitere Figuren warten noch darauf, dass du ihnen begegnest.</p>`:'');
   }
   if(noteTab==='karte'){
@@ -1487,8 +1511,11 @@ const KLEID=[
  ['muschel','Muschelanhänger','in der zweiten Staffel',g=>g.chapter>=10]
 ];
 const HAUSFARBE={Lumen:'#c9a23a',Nebelfeder:'#4a6aa8',Wurzelherz:'#3f6a3a',Sturmglanz:'#4b2a6a'};
+function fremdFact(g,o){if(!o||typeof o!=='object'||typeof o.name!=='string'||!o.name.trim())return;g.fremde=g.fremde||[];const n=o.name.trim().slice(0,60),m=String(o.merkmal||'').trim().slice(0,180);const f=g.fremde.find(x=>x.name.toLowerCase()===n.toLowerCase());
+  if(f){if(m&&!f.notes.includes(m)){f.notes.push(m);f.notes=f.notes.slice(-5);f.merkmal=m}}else{g.fremde.push({name:n,merkmal:m,notes:m?[m]:[],ch:g.chapter});g.fremde=g.fremde.slice(-30);g.log.push({w:'note',t:'✦ Neue unbekannte Figur im Notizbuch: '+n});g.neu=true}}
 function checkExtras(g,quiet){
-  if(!g)return;g.abz=g.abz||{};g.kleidung=g.kleidung||[];
+  if(!g)return;
+  const el=erbeLv(g);if(el>(g.erbeLv||0)){if(!quiet){g.log.push({w:'note',t:'✧ Dein Erbe zeigt sich: '+ERBE[el-1][1]});toast('✧ Dein Aussehen verändert sich');setTimeout(()=>burst(30),400)}g.erbeLv=el}g.abz=g.abz||{};g.kleidung=g.kleidung||[];
   const fl=funkeLv(g);if(fl>(g.funkeLv||0)){if(!quiet&&fl>1){g.log.push({w:'note',t:'✧ Funke ist gewachsen: '+FUNKE[fl-1][1]});toast('✧ Funke ist gewachsen')}g.funkeLv=fl}
   for(const [id,n,,f] of ABZ)if(!g.abz[id]&&f(g)){g.abz[id]=1;if(id!=='seite'&&!quiet){g.log.push({w:'note',t:'✪ Abzeichen erhalten: '+n});g.neu=true;toast('✪ Abzeichen: '+n)}}
   for(const [id,n,,f] of KLEID)if(!g.kleidung.includes(id)&&f(g)){g.kleidung.push(id);if(!quiet)g.log.push({w:'note',t:'✧ Neu freigeschaltet: '+n+' (unter „Aussehen ändern“)'});quiet||toast('✧ Neu: '+n)}
@@ -1699,7 +1726,7 @@ function gotoChapter(ch){
   page=i<0||i>=P.length-1?null:i;lastShown=-1;show('game');renderGame();
 }
 $('bBackAv').onclick=()=>{renderToc();show('toc')};
-$('avOpts').onclick=e=>{const c=e.target.closest('[data-acc]');if(c){const L=S.avatar.acc=S.avatar.acc||[];const i=L.indexOf(c.dataset.acc);i<0?L.push(c.dataset.acc):L.splice(i,1);renderAvatar();save();return}const b=e.target.closest('[data-k]');if(!b)return;S.avatar[b.dataset.k]=b.dataset.v;renderAvatar();save()};
+$('avOpts').onclick=e=>{if(e.target.closest('[data-erbe]')){S.avatar.erbeAus=!S.avatar.erbeAus;renderAvatar();save();return}const c=e.target.closest('[data-acc]');if(c){const L=S.avatar.acc=S.avatar.acc||[];const i=L.indexOf(c.dataset.acc);i<0?L.push(c.dataset.acc):L.splice(i,1);renderAvatar();save();return}const b=e.target.closest('[data-k]');if(!b)return;S.avatar[b.dataset.k]=b.dataset.v;renderAvatar();save()};
 $('name').oninput=e=>{S.avatar.name=e.target.value.trim();$('avName').textContent=S.avatar.name;$('nameErr').textContent='';save()};
 $('bStart').onclick=()=>{
   if(!S.avatar.name){$('nameErr').textContent='Gib deiner Figur bitte einen Namen.';$('name').focus();return}
