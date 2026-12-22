@@ -483,6 +483,7 @@ const PUZ={
  brief6:{typ:'akro',brief:1,titel:'Ein Päckchen von Oma Wilma',text:'Ein Päckchen mit Lavendel und einem Brief. Oma schreibt anders als sonst.',intro:'Im Päckchen liegen getrockneter Lavendel und ein Brief. Omas Schrift ist diesmal eilig.',anrede:1,zeilen:['Es ist kalt geworden auf dem Festland, der erste Frost liegt auf den Wiesen.','Lavendel habe ich dir ins Päckchen gelegt, für gute Träume.','Auf dem Dachboden habe ich alte Sachen deiner Mutter gefunden.','Riechst du noch den Rauch vom Kamin, wenn du an zuhause denkst?','Alles, was ich dir nie erzählt habe, wirst du bald selbst verstehen.','Lass dir von niemandem einreden, dass du allein bist.','Ein Licht brennt jede Nacht in meinem Fenster, nur für dich.','Bitte pass auf dich auf, mein Herz.','Tausend Küsse, deine Oma Wilma'],loesung:'ELARA LEBT',tipp:'Oma benutzt gern denselben Trick zweimal.',hint:'Omas zweiter Brief verrät in den Satzanfängen: ELARA LEBT.'}
 };
 const FREUNDE=['Mila','Finn','Liora'];
+const HERZ=['Mila','Finn','Liora','Bent','Jasper'];
 const ENDEN={
  freundschaft:['Das Licht der Freundschaft','Mila, Finn und Liora stehen ihr bei. Gemeinsam brechen sie das Ritual, Funke ist frei und der Zirkel flieht geschwächt in den Sturm.'],
  buendnis:['Ein unerwartetes Bündnis','Die anderen zögern, doch Liora stellt sich gegen ihre eigene Mutter und rettet im letzten Moment die Lage. Zwischen den beiden Mädchen entsteht ein Band.'],
@@ -589,7 +590,9 @@ const FREI=[
  {id:'erkunden',label:'Das Schloss erkunden',ort:'gang',text:'Auf eigene Faust durch Gänge und Türme streifen.'},
  {id:'mila',label:'Zeit mit Mila',ort:'mensa',freund:'Mila',text:'Etwas Schönes mit Mila unternehmen.'},
  {id:'finn',label:'Zeit mit Finn',ort:'bibliothek',freund:'Finn',text:'Etwas Schönes mit Finn unternehmen.'},
- {id:'liora',label:'Zeit mit Liora',ort:'strand',freund:'Liora',text:'Versuchen, Liora näherzukommen.'}
+ {id:'liora',label:'Zeit mit Liora',ort:'strand',freund:'Liora',text:'Versuchen, Liora näherzukommen.'},
+ {id:'bent',label:'Zeit mit Bent Kröger',ort:'unterricht',text:'Bent aus Sturmglanz über den Weg laufen, ob zum Streiten oder für mehr.',rom:1},
+ {id:'jasper',label:'Zeit mit Jasper',ort:'fest',text:'Jasper am Hafen besuchen, beim Netzeflicken oder auf dem Boot.',rom:1,s2:1}
 ];
 const NEBEN={
  reiten:['Bei Ebbe liegt draußen im Watt etwas Grünes, Rundes halb im Schlick, wie eine Glocke. Es fühlt sich warm an.','In den Dünen steht ein uralter Grenzstein mit einem Stern, um den die Nebelrösser einen Bogen machen.','Mitternacht steht an der Wasserlinie und schaut aufs Meer, als würde er auf etwas warten.'],
@@ -994,6 +997,7 @@ Eigene Zauber: ${g.eigene.map(z=>z.name+' ('+z.wirkung+')').join('; ')||'(keine)
 ${teil}
 
 GEDÄCHTNIS DER GESCHICHTE: ${g.notes.join(' ')||'(noch nichts)'}
+${S.romantik===false?'ROMANTIK: aus. Keine Liebesgeschichte, nur Freundschaften.':`ROMANTIK: an. Eine zarte Liebesgeschichte ist möglich, wie in einem guten Jugendbuch. Sie entwickelt sich langsam und nur durch die Entscheidungen der Spielerin: Blicke, Herzklopfen, Necken, Missverständnisse, Eifersucht, gemeinsame Momente, Händchenhalten und irgendwann vielleicht ein erster Kuss. Mehr nicht, keine sexuellen Inhalte. Infrage kommen nur Mitschülerinnen und Mitschüler, egal welches Geschlecht: Mila, Finn, Liora, Bent Kröger, in Staffel 2 Jasper, und auch andere Schüler, die die Spielerin anspricht. Niemals Lehrkräfte, andere Erwachsene oder Familie: Flirtet sie mit Erwachsenen, lenken diese freundlich und eindeutig ab. Erzwinge nichts und entscheide nicht für sie, wen sie mag. Wer Gefühle erwidert, hängt von ihrem Verhalten ab. Die Hauptgeschichte bleibt wichtiger. HERZ (0 bis 10, romantische Nähe): ${HERZ.map(n=>n+' '+(g.herz?.[n]||0)).join(', ')}. Gib in herz die Veränderung durch diese Aktion an (-2 bis 2, meist 0).`}
 BEKANNTE UNBEKANNTE (verwende genau diese Beinamen wieder): ${(g.fremde||[]).map(f=>f.name+' ('+f.merkmal+')').join('; ')||'(noch keine)'}
 BEKANNTE ZEILEN DER PROPHEZEIUNG${st===2?' DER ZWEITEN STAFFEL':''}: ${pn?pr.slice(0,pn).map((z,i)=>(i+1)+'. '+z).join(' '):'(keine)'}
 GELÖSTE RÄTSEL: ${Object.keys(PUZ).filter(k=>g.raetsel[k]).map(k=>k+' ('+(PUZ[k].loesung||PUZ[k].antworten?.[0]||PUZ[k].opts?.[PUZ[k].richtig])+')').join(', ')||'(keine)'}
@@ -1012,7 +1016,7 @@ ${recent||'(Kapitelbeginn)'}
 ${hidden?'ANWEISUNG: '+action:'NEUE AKTION DER SPIELERIN: '+JSON.stringify(action)}
 
 Antworte NUR mit einem JSON-Objekt in genau dieser Form:
-{"text":"...","ort":"...","vorschlaege":["...","...","..."],"station":${g.beat},"haus":null,"neuerZauber":null,"notiz":"","hinweis":"","entscheidung":"","vertrauen":{"Mila":0,"Finn":0,"Liora":0},"verraten":false,"hauspunkte":0,"figur":null,"unbekannt":null,"minispiel":null,"kapitelEnde":false${g.frei?',"freizeitEnde":false':''}}
+{"text":"...","ort":"...","vorschlaege":["...","...","..."],"station":${g.beat},"haus":null,"neuerZauber":null,"notiz":"","hinweis":"","entscheidung":"","vertrauen":{"Mila":0,"Finn":0,"Liora":0},"verraten":false,"hauspunkte":0,"figur":null,"unbekannt":null,"herz":{},"minispiel":null,"kapitelEnde":false${g.frei?',"freizeitEnde":false':''}}
 station ist die Station NACH dieser Antwort (${g.frei?g.beat:g.beat+' oder '+Math.min(g.beat+1,4)}). neuerZauber ist entweder null oder {"name":"...","wirkung":"...","eigen":true/false}.`;
 }
 
@@ -1047,6 +1051,7 @@ async function act(text,retry,hidden){
     if(typeof r.entscheidung==='string'&&r.entscheidung.trim()){g.entscheidungen.push(r.entscheidung.trim().slice(0,140));g.entscheidungen=g.entscheidungen.slice(-40)}
     if(r.vertrauen&&typeof r.vertrauen==='object')for(const f of FREUNDE){const d=Math.max(-2,Math.min(2,Math.round(Number(r.vertrauen[f])||0)));if(d){g.vertrauen[f]=Math.max(0,Math.min(10,g.vertrauen[f]+d));g.log.push({w:'note',t:(d>0?'♡ ':'· ')+f+(d>0?' vertraut dir mehr.':' ist enttäuscht von dir.')})}}
     if(r.verraten===true)g.verraten++;
+    if(S.romantik!==false&&r.herz&&typeof r.herz==='object'){g.herz=g.herz||{};for(const n of HERZ){const d=Math.max(-2,Math.min(2,Math.round(Number(r.herz[n])||0)));if(d){const o=g.herz[n]||0;g.herz[n]=Math.max(0,Math.min(10,o+d));if(d>0)g.log.push({w:'note',t:'♥ Dein Herz klopft schneller bei '+(n==='Bent'?'Bent':n)+'.'});if(o<7&&g.herz[n]>=7)toast('♥ Da ist mehr als Freundschaft …')}}}
     const hp=Math.max(-10,Math.min(20,Math.round(Number(r.hauspunkte)||0)));if(hp)addPoints(hp);
     {const ms=['trank','sterne','duell'].includes(r.minispiel)?r.minispiel:null,key=g.chapter+'-'+g.beat+(g.frei?'f':'');if(ms&&g.miniAt!==key&&!g.log.some(e=>e.w==='mini'&&!e.done)){g.miniAt=key;g.log.push({w:'mini',id:ms})}}
     g.vorschlaege=Array.isArray(r.vorschlaege)?r.vorschlaege.filter(v=>typeof v==='string'&&v.trim()).slice(0,3).map(v=>v.trim().slice(0,60)):[];
@@ -1107,7 +1112,7 @@ function freizeit(){
   openSheet(`<h3>Freizeit</h3><p class="lead">Bevor es weitergeht, hast du noch ${g.freiLeft===1?'eine freie Stunde':'zwei freie Stunden'}. Was möchtest du tun?</p>
   <h3 style="font-size:18px;margin:6px 0 8px">Unternehmen</h3>
   ${FESTE[g.chapter]&&!g.nebenIdx[FESTE[g.chapter].id]?`<button class="spell" data-f="${FESTE[g.chapter].id}" style="border-color:var(--gold)"><b>✦ ${FESTE[g.chapter].label}</b><span>${FESTE[g.chapter].text}</span></button>`:''}
-  ${FREI.map(f=>`<button class="spell" data-f="${f.id}"><b>${f.label}</b><span>${f.text}${f.freund?' · Nebengeschichte '+Math.min(4,(g.nebenIdx[f.id]||0)+1)+'/4':''}</span></button>`).join('')}
+  ${FREI.filter(f=>(!f.s2||staffel(g)===2)&&(!f.rom||S.romantik!==false||f.id==='bent')).map(f=>`<button class="spell" data-f="${f.id}"><b>${f.label}</b><span>${f.text}${f.freund?' · Nebengeschichte '+Math.min(4,(g.nebenIdx[f.id]||0)+1)+'/4':''}</span></button>`).join('')}
   <h3 style="font-size:18px;margin:14px 0 8px">Übungsstunde${g.haus?' für Haus '+esc(g.haus):''}</h3>
   <button class="spell" data-m="trank"><b>Tränke brauen</b><span>Entschlüssle ein Rezept und gib die Zutaten in der richtigen Reihenfolge in den Kessel.</span></button>
   <button class="spell" data-m="sterne"><b>Sternkunde</b><span>Merk dir, in welcher Reihenfolge die Sterne aufleuchten.</span></button>
@@ -1281,7 +1286,8 @@ function notebook(tab){
   if(noteTab==='freunde'){
     const lab=v=>['Misstrauisch','Bekannt','Freundlich','Vertraut','Unzertrennlich'][Math.min(4,Math.floor(v/2.2))];
     body=`<p class="lead">Wer dir vertraut, hilft dir später und erfährt vielleicht dein Geheimnis.</p>`+FREUNDE.map(f=>`<div class="trust"><div class="row"><b>${f}</b><span>${lab(g.vertrauen[f])}</span></div><div class="bar"><i style="width:${g.vertrauen[f]*10}%"></i></div></div>`).join('')
-    +`<p class="lead">Geheimnisse, die du schon verraten hast: ${g.verraten}</p>`;
+    +`<p class="lead">Geheimnisse, die du schon verraten hast: ${g.verraten}</p>`
+    +(S.romantik!==false&&HERZ.some(n=>(g.herz||{})[n]>0)?`<h3 style="font-size:18px;margin:16px 0 8px">Herzklopfen</h3>`+HERZ.filter(n=>(g.herz||{})[n]>0).map(n=>{const v=g.herz[n];return `<div class="trust"><div class="row"><b>${n==='Bent'?'Bent Kröger':n}</b><span>${['','Ein Blick zu viel','Herzklopfen','Verliebt','Mehr als Freunde'][Math.min(4,Math.ceil(v/2.5))]}</span></div><div class="bar"><i style="width:${v*10}%;background:linear-gradient(90deg,#e88aa6,#f5b8cc)"></i></div></div>`}).join(''):'');
   }
   if(noteTab==='funke'){
     const lv=funkeLv(g);
@@ -1354,7 +1360,7 @@ function book(){
 function menu(confirm){
   if(confirm){openSheet(`<h3>Neu beginnen?</h3><p class="lead">Dein bisheriger Spielstand geht dabei verloren.</p><div class="col"><button class="btn" id="mYes">Ja, neu beginnen</button><button class="btn ghost" data-close>Abbrechen</button></div>`);
     $('mYes').onclick=()=>{S.game=null;S.editing=false;page=null;closeSheet();renderToc();show('toc')};return}
-  openSheet(`<h3>Menü</h3><div class="col"><button class="btn ghost" id="mPov">Erzählweise: ${S.pov==='ich'?'Ich-Form, wie ein Roman':'Du-Form, wie ein Spielbuch'}</button><button class="btn ghost" id="mTempo">Kapitellänge: ${(TEMPO[S.tempo]||TEMPO.normal)[0]}</button><button class="btn ghost" id="mLen">Seitenlänge: ${S.laenge==='lang'?'lang':'kurz'}</button>${window.claude?.use?'':'<a class="btn" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">In Claude weiterspielen</a>'}<button class="btn ghost" id="mKey">KI-Schlüssel</button><button class="btn ghost" id="mFs">Schriftgröße: ${S.fs||'mittel'}</button><button class="btn ghost" id="mNight">Nachtpapier: ${S.nightp?'an':'aus'}</button><button class="btn ghost" id="mDiff">Rätsel: ${S.diff||'normal'}</button><button class="btn ghost" id="mSound">Klänge: ${S.sound?'an':'aus'}</button>${tts?`<button class="btn ghost" id="mRead">Automatisch vorlesen: ${S.autoRead?'an':'aus'}</button><button class="btn ghost" id="mVoice">Hörspiel-Stimmen: ${S.stimmen?'an':'aus'}</button>`:''}<button class="btn ghost" id="mUeb">Übungsraum</button><button class="btn ghost" id="mSlots">Lesezeichen</button><button class="btn ghost" id="mBackup">Spielstand sichern</button><button class="btn ghost" id="mAv">Aussehen ändern</button><button class="btn ghost" id="mNew">Neues Spiel</button><button class="btn ghost" id="mToc">Inhaltsverzeichnis</button><button class="btn ghost" id="mTitle">Buch schließen</button><button class="btn" data-close>Weiterspielen</button></div>`);
+  openSheet(`<h3>Menü</h3><div class="col"><button class="btn ghost" id="mPov">Erzählweise: ${S.pov==='ich'?'Ich-Form, wie ein Roman':'Du-Form, wie ein Spielbuch'}</button><button class="btn ghost" id="mTempo">Kapitellänge: ${(TEMPO[S.tempo]||TEMPO.normal)[0]}</button><button class="btn ghost" id="mLen">Seitenlänge: ${S.laenge==='lang'?'lang':'kurz'}</button>${window.claude?.use?'':'<a class="btn" href="https://claude.ai/artifact/K1TWpTxmuakxTTpjnkAL9o" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">In Claude weiterspielen</a>'}<button class="btn ghost" id="mKey">KI-Schlüssel</button><button class="btn ghost" id="mRom">Romantik: ${S.romantik===false?'aus':'an'}</button><button class="btn ghost" id="mFs">Schriftgröße: ${S.fs||'mittel'}</button><button class="btn ghost" id="mNight">Nachtpapier: ${S.nightp?'an':'aus'}</button><button class="btn ghost" id="mDiff">Rätsel: ${S.diff||'normal'}</button><button class="btn ghost" id="mSound">Klänge: ${S.sound?'an':'aus'}</button>${tts?`<button class="btn ghost" id="mRead">Automatisch vorlesen: ${S.autoRead?'an':'aus'}</button><button class="btn ghost" id="mVoice">Hörspiel-Stimmen: ${S.stimmen?'an':'aus'}</button>`:''}<button class="btn ghost" id="mUeb">Übungsraum</button><button class="btn ghost" id="mSlots">Lesezeichen</button><button class="btn ghost" id="mBackup">Spielstand sichern</button><button class="btn ghost" id="mAv">Aussehen ändern</button><button class="btn ghost" id="mNew">Neues Spiel</button><button class="btn ghost" id="mToc">Inhaltsverzeichnis</button><button class="btn ghost" id="mTitle">Buch schließen</button><button class="btn" data-close>Weiterspielen</button></div>`);
   $('mAv').onclick=()=>{S.editing=true;closeSheet();renderAvatar();$('name').value=S.avatar.name;show('avatar')};
   $('mNew').onclick=()=>menu(true);
   $('mPov').onclick=()=>{S.pov=S.pov==='ich'?'du':'ich';save();menu()};
@@ -1365,6 +1371,7 @@ function menu(confirm){
   $('mSound').onclick=()=>{soundOn(!S.sound);menu()};
   $('mVoice')&&($('mVoice').onclick=()=>{S.stimmen=!S.stimmen;save();menu()});
   $('mKey').onclick=kiSchluessel;
+  $('mRom').onclick=()=>{S.romantik=S.romantik===false;save();menu()};
   $('mFs').onclick=()=>{const o=['klein','mittel','groß'];S.fs=o[(o.indexOf(S.fs||'mittel')+1)%3];applyRead();save();menu()};
   $('mNight').onclick=()=>{S.nightp=!S.nightp;applyRead();save();menu()};
   $('mDiff').onclick=()=>{const o=['leicht','normal','schwer'];S.diff=o[(o.indexOf(S.diff||'normal')+1)%3];save();menu()};
@@ -1501,6 +1508,7 @@ const ABZ=[
  ['zeugnis1','Bestanden','Erhalte dein erstes Zeugnis.',g=>!!g.zeugnisse?.[1]],
  ['bonus','Rätselfreundin','Löse ein Bonusrätsel.',g=>Object.keys(g.bonus||{}).length>0],
  ['oma','Brieffreundin','Bekomme eine Antwort von Oma.',g=>(g.anOma||[]).some(b=>b.antwort)],
+ ['herz','Herzklopfen','Verliebe dich im Spiel.',g=>Object.values(g.herz||{}).some(v=>v>=7)],
  ['prophetin','Prophetin','Entdecke alle Zeilen beider Prophezeiungen.',g=>(g.proph[1]||0)>=8&&(g.proph[2]||0)>=8]
 ];
 const KLEID=[
@@ -1578,6 +1586,8 @@ const FESTE={
  15:{id:'sommer',label:'Fest: Sommernachtsfest',ort:'strand',text:'Das Sommernachtsfest am Strand in der kürzesten Nacht des Jahres, mit Lichtern auf dem Wasser.',seed:'Für einen Moment liegt auf dem Meer ein Weg aus Licht, der bis zum Horizont führt.'}
 };
 const allFrei=g=>FESTE[g.chapter]?FREI.concat([FESTE[g.chapter]]):FREI;
+NEBEN.bent=['Bent übt heimlich allein im Duellraum und ist viel unsicherer, als er tut.','Bent gesteht, dass seine große Schwester die beste Duellantin der Schule war und er immer nur „der kleine Kröger“ ist.','Bent bringt dir einen Trick bei, den er noch niemandem gezeigt hat.'];
+NEBEN.jasper=['Jasper zeigt dir, wie man am Himmel erkennt, ob ein Sturm kommt.','Jasper hat eine Holzkiste voller Muscheln, die alle leise singen, wenn man sie ans Ohr hält.','Jasper erzählt, dass seine Mutter früher auch das Meer singen hören konnte.'];
 NEBEN.mila.push('Mila schreibt mit deiner Hilfe einen Brief an ihre Eltern, in dem sie zum ersten Mal sagt, was sie wirklich will. Ob sie ihn abschickt, entscheidet sich in dieser Szene.');
 NEBEN.finn.push('Hinter einer losen Bodenplatte der Bibliothek liegt ein Brief von Finns Urgroßvater: Er war ein Hüter des Lichts. Finn ist zum ersten Mal sprachlos vor Stolz.');
 NEBEN.liora.push('Ein Brief von Lioras verschwundenem Bruder kommt an. Liora muss entscheiden, ob sie ihm antwortet, und sie will es nicht allein entscheiden.');
